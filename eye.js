@@ -215,24 +215,24 @@ const cv = document.querySelector('canvas[data-eye]');
 if (!cv) return;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, save = navigator.connection && navigator.connection.saveData;
 if (calm || save) return;
-let q = Math.min(devicePixelRatio || 1, 1.5) * .8, eng = null, vis = true, raf = 0, last = 0, slow = 0, t0 = performance.now();
+let q = Math.min(devicePixelRatio || 1, 1.5) * .8, eng = null, seen = true, raf = 0, last = 0, slow = 0, t0 = performance.now();
 const size = () => { const r = cv.getBoundingClientRect(); cv.width = Math.max(2, Math.round(r.width * q)); cv.height = Math.max(2, Math.round(r.height * q)); };
 const want = [0, 0], now = [0, 0]; let free = 0;
 addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); want[0] = ((e.clientX - r.left) / r.width - .5) * .30; want[1] = -((e.clientY - r.top) / r.height - .42) * .22; free = performance.now() + 2600; }, { passive: true });
 let blinkAt = 3600, blinkT = -1;
 function frame(ms) {
   raf = requestAnimationFrame(frame);
-  if (!vis || ms - last < 30) return;
+  if (!seen || document.hidden || ms - last < 30) return;
   const dt = Math.min(80, ms - last); last = ms; const t = (ms - t0) / 1000;
   if (ms > free) { want[0] = Math.sin(t * .31) * .05 + Math.sin(t * .83) * .02; want[1] = Math.sin(t * .23 + 1) * .035; }
   now[0] += (want[0] - now[0]) * Math.min(1, dt * .0042); now[1] += (want[1] - now[1]) * Math.min(1, dt * .0042);
   if (blinkT < 0 && t * 1000 > blinkAt) blinkT = 0;
   let open = 1; if (blinkT >= 0) { blinkT += dt / 620; const x = Math.min(1, blinkT); open = 1 - Math.pow(Math.sin(Math.PI * x), 1.6) * .985; if (blinkT >= 1) { blinkT = -1; blinkAt = t * 1000 + 6000 + Math.random() * 6000; } }
-  const a = performance.now(); eng.draw(t + 4, now, open);
+  eng.draw(t + 4, now, open);
   if (t > 1 && dt > 55 && ++slow > 12 && q > .45) { q *= .78; slow = 0; size(); }
-  void a; cv.classList.add('on');
+  cv.classList.add('on');
 }
-const go = () => { size(); eng = start(cv); if (!eng) return; new IntersectionObserver(e => { vis = e[0].isIntersecting && !document.hidden; }).observe(cv); document.addEventListener('visibilitychange', () => { vis = !document.hidden; }); addEventListener('resize', size); raf = requestAnimationFrame(frame); };
+const go = () => { size(); eng = start(cv); if (!eng) return; new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(cv); addEventListener('resize', size); raf = requestAnimationFrame(frame); };
 cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); cv.classList.remove('on'); });
 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300);
 })();
