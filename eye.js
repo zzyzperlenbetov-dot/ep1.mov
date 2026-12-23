@@ -215,21 +215,26 @@ const cv = document.querySelector('canvas[data-eye]');
 if (!cv) return;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, save = navigator.connection && navigator.connection.saveData;
 if (calm || save) return;
-let q = Math.min(devicePixelRatio || 1, 1.5) * .8, eng = null, seen = true, raf = 0, last = 0, slow = 0, t0 = performance.now();
-const size = () => { const r = cv.getBoundingClientRect(); cv.width = Math.max(2, Math.round(r.width * q)); cv.height = Math.max(2, Math.round(r.height * q)); };
+// телефон не считает глаз сам, а играет готовую петлю: 60 кадров в секунду и почти без расхода батареи
+if (matchMedia('(pointer: coarse)').matches || matchMedia('(max-aspect-ratio: 1/1)').matches) {
+  const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: true, src: '/v/eye-loop.mp4' });
+  v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), { once: true }); cv.replaceWith(v); v.play().catch(() => {}); return;
+}
+let q = 1, eng = null, seen = true, raf = 0, last = 0, slow = 0, t0 = performance.now();
+const size = () => { const r = cv.getBoundingClientRect(), most = Math.sqrt(1.15e6 / (r.width * r.height)), k = Math.min(devicePixelRatio || 1, most) * q; cv.width = Math.max(2, Math.round(r.width * k)); cv.height = Math.max(2, Math.round(r.height * k)); };
 const want = [0, 0], now = [0, 0]; let free = 0;
 addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); want[0] = ((e.clientX - r.left) / r.width - .5) * .30; want[1] = -((e.clientY - r.top) / r.height - .42) * .22; free = performance.now() + 2600; }, { passive: true });
 let blinkAt = 3600, blinkT = -1;
 function frame(ms) {
   raf = requestAnimationFrame(frame);
-  if (!seen || document.hidden || ms - last < 30) return;
+  if (!seen || document.hidden || ms - last < 13) return;
   const dt = Math.min(80, ms - last); last = ms; const t = (ms - t0) / 1000;
   if (ms > free) { want[0] = Math.sin(t * .31) * .05 + Math.sin(t * .83) * .02; want[1] = Math.sin(t * .23 + 1) * .035; }
   now[0] += (want[0] - now[0]) * Math.min(1, dt * .0042); now[1] += (want[1] - now[1]) * Math.min(1, dt * .0042);
   if (blinkT < 0 && t * 1000 > blinkAt) blinkT = 0;
   let open = 1; if (blinkT >= 0) { blinkT += dt / 620; const x = Math.min(1, blinkT); open = 1 - Math.pow(Math.sin(Math.PI * x), 1.6) * .985; if (blinkT >= 1) { blinkT = -1; blinkAt = t * 1000 + 6000 + Math.random() * 6000; } }
   eng.draw(t + 4, now, open);
-  if (t > 1 && dt > 55 && ++slow > 12 && q > .45) { q *= .78; slow = 0; size(); }
+  slow = Math.max(0, slow + (dt > 21 ? 1 : -.5)); if (t > 1 && slow > 14 && q > .5) { q *= .82; slow = 0; size(); }
   cv.classList.add('on');
 }
 const go = () => { size(); eng = start(cv); if (!eng) return; new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(cv); addEventListener('resize', size); raf = requestAnimationFrame(frame); };
