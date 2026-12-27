@@ -1,6 +1,7 @@
 import { $, $$, make, esc, prose, FILM, calm, finger, wide, S, count, img, settle, ready, known, mem, save, part, place, DONE, ico, flip, letters, cover, rows, tile, tiles, cells, grip, slide, share } from './core.js';
 import { seal } from './cipher.js';
 import { spot, fill as doors } from './door.js';
+import { mark } from './count.js';
 export const player = { on: null, used: false, open, close, keep: () => root && remember(now()), refit: () => { if (root) { side = null; size(); talk(); } },
 rewind: () => { const x = root && now(); if (x && !list[at].end && !x.from) x.v.currentTime = x.t0; } };
 let root = null, lane, slots, list, at, opt, muted = false, held = false, hudT, idle, raf, drag = null, scrub = null, wheelT = 0, wheelF = 0, stepT = 0, armed = true, side = null, back = null, born = 0;
@@ -34,8 +35,8 @@ const lay = (dy = 0, move) => { lane.style.transition = move && !calm.matches ? 
 const grab = x => { try { if (!x.el.classList.contains('ready')) return null; const c = document.createElement('canvas'); c.width = 540; c.height = 960; c.getContext('2d').drawImage(x.v, 0, 0, 540, 960); return c; } catch { return null; } };
 function thin(x) { const v = x.v, u = v.getAttribute('src'), pic = $('.still', x.el); if (!u || u.includes('-h.mp4')) return; img.light = true; const t = x.from || v.currentTime, c = grab(x); if (c) { pic.src = c.toDataURL('image/jpeg', .85); pic.classList.remove('was'); pic.classList.add('on', 'set'); }
 x.el.classList.remove('ready'); x.from = t; v.src = u.replace('.mp4', '-h.mp4'); play(x); }
-const note = (it, k, t) => { const p = mem.seen[it.s.id] ||= { p: {} }; p.n = it.n; p.t = t; p.at = Date.now(); const was = p.p[it.n] || 0; p.p[it.n] = was > DONE ? Math.max(was, k) : k; mem.all[it.s.id] = it.s.eps.length; };
-function remember(x, pic) { const it = list?.[at], v = x.v; if (!it?.n || !v.duration || x.from || v.currentTime < 1) return; const t = scrub ? scrub.goal : v.currentTime; x.saved = Date.now(); note(it, t / v.duration, t); const p = mem.seen[it.s.id];
+const note = (it, k, t) => { const p = mem.seen[it.s.id] ||= { p: {} }; p.n = it.n; p.t = t; p.at = Date.now(); const was = p.p[it.n] || 0; p.p[it.n] = was > DONE ? Math.max(was, k) : k; mem.all[it.s.id] = it.s.eps.length; if (k > DONE && !scrub) { mark('play', it.s.id, it.n); mark('done', it.s.id, it.n); } };
+function remember(x, pic) { const it = list?.[at], v = x.v; if (!it?.n || !v.duration || x.from || v.currentTime < 1) return; const t = scrub ? scrub.goal : v.currentTime; x.saved = Date.now(); note(it, t / v.duration, t); if (t >= 3 && !scrub) mark('play', it.s.id, it.n); const p = mem.seen[it.s.id];
 if (pic) { const c = document.createElement('canvas'); c.width = 180; c.height = 320; c.getContext('2d').drawImage(pic, 0, 0, 180, 320); p.f = c.toDataURL('image/jpeg', .6); } else delete p.f; save(); }
 function start() {
 const x = now(), it = list[at]; if (x.el.classList.contains('bad')) { x.key = ''; fill(at); } player.on = it.s; slots.forEach(y => { y.el.inert = y !== x; if (y !== x) y.v.pause(); }); hold(false); broken(); ends(); opt.move(it.s, it.n || it.s.eps.length); root.classList.toggle('done', !!it.end); talk(); if ($('.sheet.open', root)) panel(); wake(); if (it.end) return;
