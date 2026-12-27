@@ -17,7 +17,7 @@ export const count = s => `${s.eps.length} ${word(s.eps.length)}`;
 export const more = s => Math.max(0, (s.season || 0) - s.eps.length), cells = s => s.eps.length + (more(s) ? 1 : 0);
 const m = (s, f) => `/m/${s.id}/${f}${s.v ? '?' + s.v : ''}`;
 export const img = {
-cover: (s, big) => m(s, big ? 'cover.webp' : 'cover-s.webp'), hero: (s, big) => m(s, big ? 'hero.webp' : 'hero-s.webp'), soft: s => m(s, 'soft.webp'), blur: s => m(s, 'blur.webp'), title: s => s.title_size && m(s, 'title.webp'),
+cover: (s, big) => m(s, big ? 'cover.webp' : 'cover-s.webp'), hero: (s, big) => m(s, big ? 'hero.webp' : 'hero-s.webp'), soft: s => m(s, 'soft.webp'), blur: s => m(s, 'blur.webp'), title: s => s.title_size && m(s, 'title.webp'), glyphs: s => s.glyphs && m(s, 'letters.webp'),
 first: (s, n) => m(s, `${n}.webp`), still: (s, n) => m(s, `${n}-s.webp`), video: (s, n) => m(s, img.light ? `${n}-h.mp4` : `${n}.mp4`), preview: s => s.preview && m(s, 'preview.mp4'),
 };
 { const c = navigator.connection; img.light = !document.createElement('video').canPlayType('video/mp4; codecs="hvc1.2.4.L120.B0"') || !!c?.saveData || /2g|3g/.test(c?.effectiveType || ''); }
@@ -51,6 +51,9 @@ export const ico = (n, z = 24, w = 1.8) => `<svg class="ico" viewBox="0 0 24 24"
 export const flip = (a, b, on, z = 24) => `<span class="flip${on ? ' on' : ''}">${ico(a, z)}${ico(b, z)}</span>`;
 const spell = t => `<b style="--len:${Math.max(...t.split(/\s+/).map(w => w.length))}">${esc(t)}</b>`;
 export const letters = s => s.title_size ? `<img src="${img.title(s)}" width="${s.title_size[0]}" height="${s.title_size[1]}" alt="${esc(s.title)}">` : spell(s.title);
+const pct = (a, b) => +(a / b * 100).toFixed(3) + '%';
+export const title = s => { if (!s.glyphs) return s.title_size ? letters(s) : `<b style="--len:${Math.max(...s.title.split(/\s+/).map(w => w.length))}" aria-label="${esc(s.title)}">${s.title.split(/\s+/).map(w => `<span aria-hidden="true">${[...w].map(c => `<i>${esc(c)}</i>`).join('')}</span>`).join(' ')}</b>`; const [W, H] = s.title_size, [A, B, l] = s.glyphs;
+return `<div class="glyphs" role="img" aria-label="${esc(s.title)}" style="aspect-ratio:${W}/${H};--sheet:url(${img.glyphs(s)})">${l.map(([x, y, w, h, a, b]) => `<i style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)};background-size:${pct(A, w)} ${pct(B, h)};background-position:${pct(a, A - w || 1)} ${pct(b, B - h || 1)}"></i>`).join('')}</div>`; };
 export const cover = (s, big) => `<span class="pst" style="background-color:oklch(.27 .04 ${s.hue})${s.tiny ? `;background-image:url(${s.tiny})` : ''}"><img src="${img.cover(s, big)}" alt="${esc(s.title)}" decoding="async" loading="lazy"></span>`;
 export const tile = (s, n, now) => { const k = part(s, n), v = k > DONE ? 100 : k < .04 ? 0 : Math.round(k * 100); return `<a class="ep" href="/w/${s.id}/${n}" aria-label="Серия ${n}${s.eps[n - 1].name ? ', ' + esc(s.eps[n - 1].name) : ''}"${now ? ' aria-current="true"' : ''}><img src="${img.still(s, n)}" alt="" decoding="async"><span><b>${n}</b>${v ? `<em>${v}%</em>` : ''}</span>${v ? `<u style="--v:${v}%"></u>` : ''}</a>`; };
 export const rows = n => n < 3 ? [n] : n === 5 ? [2, 3] : [...Array((n - n % 3 * 4) / 3).fill(3), ...Array(n % 3).fill(4)];
