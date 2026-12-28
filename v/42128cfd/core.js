@@ -13,7 +13,7 @@ BY = Object.assign(Object.create(null), Object.fromEntries(S.map(s => [s.id, s])
 let text = '', at = Date.now(); export async function reload() { if (Date.now() - at < 18e5 && new Date().setHours(0, 0, 0, 0) === today) return false; at = Date.now(); const day = today; today = new Date().setHours(0, 0, 0, 0); try { const t = await (await fetch('/catalog.json')).text(); if (t === text && day === today) return false; await load(); return true; } catch { return false; } }
 export const dayName = d => { const n = Math.round((today - d) / DAY); return n < 1 ? 'Сегодня' : n < 2 ? 'Вчера' : new Date(d).toLocaleDateString('ru', { day: 'numeric', month: 'long' }); };
 const word = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'серия' : a > 1 && a < 5 && (b < 10 || b > 20) ? 'серии' : 'серий'; };
-export const count = s => `${s.eps.length} ${word(s.eps.length)}`;
+export const total = s => Math.max(s.season || 0, s.eps.length), count = s => `${total(s)} ${word(total(s))}`;
 export const more = s => Math.max(0, (s.season || 0) - s.eps.length), cells = s => s.eps.length + (more(s) ? 1 : 0);
 const m = (s, f) => `/m/${s.id}/${f}${s.v ? '?' + s.v : ''}`;
 export const img = {

@@ -1,4 +1,4 @@
-import { $, $$, make, esc, prose, EASE, FILM, calm, wide, S, BY, load, reload, dayName, count, img, settle, ready, known, mem, save, place, going, kept, keep, fresh, ico, flip, letters, title, cover, rows, tiles, cells, say, share } from './core.js';
+import { $, $$, make, esc, prose, EASE, FILM, calm, wide, S, BY, load, reload, dayName, count, total, img, settle, ready, known, mem, save, place, going, kept, keep, fresh, ico, flip, letters, title, cover, rows, tiles, cells, say, share } from './core.js';
 import { seal } from './cipher.js';
 import { lens } from './lens.js';
 const plates = s => [img.hero(s, 1), ...(wide() ? [] : [img.soft(s), img.blur(s)])];
@@ -16,7 +16,7 @@ for (const k of ['pointerdown', 'pointerover']) root.addEventListener(k, e => { 
 const card = (s, n = 1, big) => `<a class="p${n > 1 ? ' w' : ''}" data-id="${s.id}" href="/s/${s.id}"${n > 1 ? ` style="--n:${n}"` : ''}>${n > 1 ? `${shot(s, 1, false)}<div class="in">${name(s)}</div>` : cover(s, big)}${fresh(s) ? '<span class="tag glass">Новая<i> серия</i></span>' : ''}</a>`;
 const spans = (n, c, lead) => { const out = Array(n - n % c).fill(1), r = n % c; if (r) { const last = Array(r).fill(1); if (lead && r > 2) last[0] += c - r; else for (let i = 0; i < c - r; i++) last[i % r]++; out.push(...last); } return out; };
 const grid = (list, c, form = '') => { const by = form === 'big' || form === 'gib' ? list.map(() => 1) : form === 'band' ? spans(list.length, c, 1) : spans(list.length, c); return `<div class="wall"><div class="grid ${form}" style="--c:${c}">${list.map((s, i) => card(s, by[i], wide() || c < 3 || (form && !i))).join('')}</div></div>`; };
-const goOn = (s, n) => { const p = place(s), v = Math.round((p.k || 0) * 100); return `<a class="p w" data-id="${s.id}" style="--n:${n}" href="/w/${s.id}/${p.n}">${shot(s, 1, false)}<div class="in">${name(s)}<p>Серия ${p.n} из ${s.eps.length}</p>${v ? `<div class="left"><span class="bar" style="--v:${v}%"></span>${v}%</div>` : ''}</div></a>`; };
+const goOn = (s, n) => { const p = place(s), v = Math.round((p.k || 0) * 100); return `<a class="p w" data-id="${s.id}" style="--n:${n}" href="/w/${s.id}/${p.n}">${shot(s, 1, false)}<div class="in">${name(s)}<p>Серия ${p.n} из ${total(s)}</p>${v ? `<div class="left"><span class="bar" style="--v:${v}%"></span>${v}%</div>` : ''}</div></a>`; };
 const onGrid = list => { const c = wide() ? 6 : 3, by = wide() ? list.length === 1 ? [6] : spans(Math.min(list.length, 3), 6) : list.map(() => 3); return `<div class="wall"><div class="grid" style="--c:${c}">${list.slice(0, wide() ? 3 : 4).map((s, i) => goOn(s, by[i])).join('')}</div></div>`; };
 const keepBtn = s => `<button class="round glass" data-keep="${s.id}" aria-pressed="${kept(s)}" aria-label="Сохранить в «Моё»">${flip('plus', 'check', kept(s))}</button>`;
 const go4 = s => { const p = place(s); return `<a class="cta" href="/w/${s.id}/${p.n}">${ico('play', 19)}<span>${p.on ? `Продолжить серию ${p.n}` : 'Смотреть'}</span></a>`; };
@@ -44,7 +44,7 @@ function show(s) {
 const some = wide() && cells(s) > 6, eps = () => { const n = cells(s), k = Math.ceil(n / 8); return tiles(s, !wide() ? rows(n) : some ? Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k)) : [n]); };
 const like = [...S.filter(x => x !== s && x.genre === s.genre), ...S.filter(x => x.genre !== s.genre)].slice(0, 6);
 const el = page('show', s, `<section class="hero"><div class="shots">${shot(s, wide())}</div>${wide() ? logo : ''}<div class="top"><button class="round glass" data-back aria-label="Назад">${ico('back')}</button><button class="round glass" data-share="${s.id}" aria-label="Поделиться">${ico('share', 23)}</button></div>
-<div class="card"><div class="words">${words(s)}</div><div class="act"></div>${some ? '' : '<div data-eps></div>'}</div></section>${some ? '<section class="sec"><h2>Серии</h2><div data-eps></div></section>' : ''}${like.length ? `<section class="sec"><h2>${like.some(x => x.genre === s.genre) ? 'Похожие' : 'Ещё'}</h2>${grid(like, wide() ? 6 : 3)}</section>` : ''}${foot}`);
+<div class="card"><div class="words">${words(s)}</div><div class="act"></div>${some ? '' : '<div data-eps></div>'}</div></section>${some ? '<section class="sec"><h2>Серии</h2><div data-eps></div></section>' : ''}${s.about ? `<section class="sec"><h2>О сериале</h2><p class="about">ИИ-сериал, ${esc(s.genre.toLowerCase())}. ${prose(s.about)}</p></section>` : ''}${like.length ? `<section class="sec"><h2>${like.some(x => x.genre === s.genre) ? 'Похожие' : 'Ещё'}</h2>${grid(like, wide() ? 6 : 3)}</section>` : ''}${foot}`);
 $('.meta', el).textContent += `, ${s.age}`; if (wide()) setTimeout(() => lens.warm(...plates(s)), 900);
 return { el, on: s, title: `${s.title}, смотреть на ep1.mov`, renew() { $('.act', el).innerHTML = go4(s) + keepBtn(s); $('[data-eps]', el).innerHTML = eps(); stir(el); soon(s); } };
 }
@@ -128,11 +128,13 @@ const copy = c => { const g = c.cloneNode(true); $$('img', c).forEach((x, i) => 
 const ghost = (c, a) => { const g = copy(c); g.style.cssText += `;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;visibility:visible`; root.append(g); return g; };
 const TABS = { '/': home, '/all': all, '/my': my, '/data': data };
 function parse(path) { try { path = decodeURIComponent(path); } catch { path = '/'; } const [a, b, c] = path.split('/').filter(Boolean), s = BY[b]; if (s && a === 's') return { key: `/s/${b}`, make: () => show(s) }; if (s && a === 'w') return { play: s, n: Math.min(Math.max(+c || 1, 1), s.eps.length), key: `/s/${b}`, make: () => show(s) }; const k = TABS['/' + (a || '')] && !(a === 'all' && few()) ? '/' + (a || '') : '/'; return { key: k, tab: true, make: TABS[k] }; }
+const flat = p => p.replace(/(.)\/+$/, '$1'), born = $('meta[name=robots]') && { at: flat(location.pathname), title: document.title };
+const tab = t => { document.title = born && flat(location.pathname) === born.at ? born.title : t; };
 function route(how = {}) {
 shut(); const r = parse(location.pathname);
-if (r.play) { if (!cur) turn(r, { still: true }); if (!player.on) player.open(r.play, r.n, { end: how.end, from: how.from, tap: !!how.from || player.used, move: (s, n) => { try { history.replaceState(history.state, '', `/w/${s.id}/${n}`); } catch {} document.title = `${s.title}, серия ${n}`; }, leave: () => seq ? history.back() : (history.replaceState({ k: 0 }, '', `/s/${player.on.id}`), route({ back: true })) }); return; }
+if (r.play) { if (!cur) turn(r, { still: true }); if (!player.on) player.open(r.play, r.n, { end: how.end, from: how.from, tap: !!how.from || player.used, move: (s, n) => { try { history.replaceState(history.state, '', `/w/${s.id}/${n}`); } catch {} tab(`${s.title}, серия ${n}`); }, leave: () => seq ? history.back() : (history.replaceState({ k: 0 }, '', `/s/${player.on.id}`), route({ back: true })) }); return; }
 if (player.on) { const gone = player.on; player.keep(); if (cur?.key !== r.key) turn(r, { still: true }); else cur.renew?.(); player.close({ still: how.still, to: $$(`[data-id="${gone.id}"] .pst`, cur.el).find(x => seen(x.getBoundingClientRect())) }); mark(); } else turn(r, how);
-document.title = cur.title;
+tab(cur.title);
 }
 const goTo = (url, how) => { history.replaceState({ k: seq }, ''); history.pushState({ k: ++seq }, '', url); route(how); };
 addEventListener('popstate', e => { const k = e.state?.k || 0, back = k <= seq; seq = k; route({ back, still: e.hasUAVisualTransition }); });
