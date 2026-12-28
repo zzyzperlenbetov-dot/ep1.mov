@@ -1,7 +1,7 @@
 import { $, $$, make, esc, EASE, calm, finger, BY, settle, mem, save, letters, say, grip, slide } from './core.js';
-const BOT = 'ep1mov_Bot', spotted = $('meta[name=api]')?.content, API = spotted === undefined ? '' : spotted || null; export const solo = API === null;
+import { API, mark } from './count.js';
+const BOT = 'ep1mov_Bot'; export const solo = API === null;
 const call = async (path, body) => { if (solo) throw new Error('сервера входа нет'); const r = await fetch(`${API}/api/${path}`, { signal: AbortSignal.timeout?.(1e4), method: body ? 'POST' : 'GET', headers: mem.me ? { authorization: `Bearer ${mem.me.key}` } : {}, body: body && JSON.stringify(body) }); if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status }); return r.json(); };
-if (!mem.src && !/^\/enter/.test(location.pathname)) { const f = new URLSearchParams(location.search).get('from') || (document.referrer && new URL(document.referrer).host !== location.host ? new URL(document.referrer).host.replace(/^(www|l|m)\./, '') : ''); if (f) { mem.src = f.slice(0, 60); save(); } }
 const inside = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/i.test(navigator.userAgent);
 let left = mem.gone; if (left) { delete mem.gone; save(); if (Date.now() - left.at > 6e5) left = null; }
 export const resume = () => { const g = left; left = null; if (g?.on !== location.pathname.replace(/(.)\/$/, '$1')) return false; if (g.as === 'door' && BY[g.id]) setTimeout(open, 0, BY[g.id]); return g.as === 'end'; };
@@ -45,14 +45,14 @@ const q = new URLSearchParams(location.hash.slice(1)); let t; try { t = JSON.par
 if (ok) try { const r = await call('google', { token: q.get('id_token'), nonce: t.nonce, want: t.want, src: mem.src }); enter(r); return r.me.test ? 'Это пробный вход, в настоящий список он не попал' : !t.want || r.want.includes(t.want) ? 'Вы в списке' : 'Вы вошли'; } catch (e) { return e.status === 401 ? 'Google не подтвердил вход, попробуйте ещё раз' : e.status === 403 ? 'У этого аккаунта Google нет почты, войдите через Telegram' : 'Вход сейчас не отвечает, попробуйте позже'; } return q.get('error') || mem.me || !location.hash && !q.size ? '' : 'Вход прервался, попробуйте ещё раз';
 }
 export function open(s) {
-shut(true); const from = document.activeElement; door = { s, from }; const el = door.el = make(`<div class="door" role="dialog" aria-modal="true" aria-label="Список ожидания"><button class="dimmer" data-shut aria-label="Закрыть"></button><div class="panel"><div class="name">${letters(s)}</div>${spot(s, 'card')}</div></div>`);
+shut(true); if (s) mark('more', s.id); const from = document.activeElement; door = { s, from }; const el = door.el = make(`<div class="door" role="dialog" aria-modal="true" aria-label="Список ожидания"><button class="dimmer" data-shut aria-label="Закрыть"></button><div class="panel"><div class="name">${letters(s)}</div>${spot(s, 'card')}</div></div>`);
 $$('.page,.menu,#play').forEach(x => x.inert = true); document.documentElement.classList.add('lock'); document.body.append(settle(el)); fill(el); const p = $('.panel', el); grip(p); slide(p, shut); el.offsetWidth; el.classList.add('open'); $('.cta', el)?.focus({ preventScroll: true }); tell(true);
 }
 const tell = detail => document.dispatchEvent(new CustomEvent('door', { detail }));
 export function shut(now) { if (!door) return; const { el, from } = door, play = $('#play'); door = null; (play ? [play] : $$('.page,.menu')).forEach(x => x.inert = false); if (!play) document.documentElement.classList.remove('lock'); el.classList.remove('open'); el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), now === true ? 0 : 340); from?.focus?.({ preventScroll: true }); tell(false); }
 document.addEventListener('keydown', e => { if (door && e.key === 'Escape') { e.stopImmediatePropagation(); shut(); } }, true);
 document.addEventListener('click', e => {
-const b = e.target.closest('button,a'), d = b?.dataset; if (!b) return; const s = BY[b.closest('[data-door]')?.dataset.door];
+const b = e.target.closest('button,a'), d = b?.dataset; if (!b) return; const s = BY[b.closest('[data-door]')?.dataset.door]; if (s && ('tg' in d || 'google' in d || 'want' in d)) mark('more', s.id);
 if ('open' in d) open(BY[d.open]); else if ('shut' in d && b.closest('.door')) shut();
 else if ('tg' in d) { if (pend?.code) { mem.wait = { code: pend.code, at: Date.now() }; watch(); } else if (!wants(s) && !mem.bot) mem.sent = { id: s?.id || '', at: Date.now() }; mem.gone = { at: Date.now(), on: location.pathname.replace(/(.)\/$/, '$1'), as: b.closest('.door') ? 'door' : b.closest('.clip') ? 'end' : '', id: s?.id }; save(); setTimeout(draw, 700); if (inside && iphone && b.href.startsWith('https://t.me/')) { e.preventDefault(); hop(b.href); } }
 else if ('did' in d) { if (s) mem.want = [...new Set([...mem.want || [], s.id])]; mem.bot = 1; delete mem.sent; save(); draw(); }

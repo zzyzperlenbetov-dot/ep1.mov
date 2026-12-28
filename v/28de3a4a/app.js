@@ -1,4 +1,4 @@
-import { $, $$, make, esc, prose, EASE, FILM, calm, wide, S, BY, load, reload, dayName, count, img, settle, ready, known, mem, save, place, going, kept, keep, fresh, ico, flip, letters, title, cover, rows, tiles, cells, say, share } from './core.js';
+import { $, $$, make, esc, prose, EASE, FILM, calm, wide, S, BY, load, reload, dayName, count, total, img, settle, ready, known, mem, save, place, going, kept, keep, fresh, ico, flip, letters, title, cover, rows, tiles, cells, say, share } from './core.js';
 import { seal } from './cipher.js';
 import { lens } from './lens.js';
 const plates = s => [img.hero(s, 1), ...(wide() ? [] : [img.soft(s), img.blur(s)])];
@@ -16,7 +16,7 @@ for (const k of ['pointerdown', 'pointerover']) root.addEventListener(k, e => { 
 const card = (s, n = 1, big) => `<a class="p${n > 1 ? ' w' : ''}" data-id="${s.id}" href="/s/${s.id}"${n > 1 ? ` style="--n:${n}"` : ''}>${n > 1 ? `${shot(s, 1, false)}<div class="in">${name(s)}</div>` : cover(s, big)}${fresh(s) ? '<span class="tag glass">Новая<i> серия</i></span>' : ''}</a>`;
 const spans = (n, c, lead) => { const out = Array(n - n % c).fill(1), r = n % c; if (r) { const last = Array(r).fill(1); if (lead && r > 2) last[0] += c - r; else for (let i = 0; i < c - r; i++) last[i % r]++; out.push(...last); } return out; };
 const grid = (list, c, form = '') => { const by = form === 'big' || form === 'gib' ? list.map(() => 1) : form === 'band' ? spans(list.length, c, 1) : spans(list.length, c); return `<div class="wall"><div class="grid ${form}" style="--c:${c}">${list.map((s, i) => card(s, by[i], wide() || c < 3 || (form && !i))).join('')}</div></div>`; };
-const goOn = (s, n) => { const p = place(s), v = Math.round((p.k || 0) * 100); return `<a class="p w" data-id="${s.id}" style="--n:${n}" href="/w/${s.id}/${p.n}">${shot(s, 1, false)}<div class="in">${name(s)}<p>Серия ${p.n} из ${s.eps.length}</p>${v ? `<div class="left"><span class="bar" style="--v:${v}%"></span>${v}%</div>` : ''}</div></a>`; };
+const goOn = (s, n) => { const p = place(s), v = Math.round((p.k || 0) * 100); return `<a class="p w" data-id="${s.id}" style="--n:${n}" href="/w/${s.id}/${p.n}">${shot(s, 1, false)}<div class="in">${name(s)}<p>Серия ${p.n} из ${total(s)}</p>${v ? `<div class="left"><span class="bar" style="--v:${v}%"></span>${v}%</div>` : ''}</div></a>`; };
 const onGrid = list => { const c = wide() ? 6 : 3, by = wide() ? list.length === 1 ? [6] : spans(Math.min(list.length, 3), 6) : list.map(() => 3); return `<div class="wall"><div class="grid" style="--c:${c}">${list.slice(0, wide() ? 3 : 4).map((s, i) => goOn(s, by[i])).join('')}</div></div>`; };
 const keepBtn = s => `<button class="round glass" data-keep="${s.id}" aria-pressed="${kept(s)}" aria-label="Сохранить в «Моё»">${flip('plus', 'check', kept(s))}</button>`;
 const go4 = s => { const p = place(s); return `<a class="cta" href="/w/${s.id}/${p.n}">${ico('play', 19)}<span>${p.on ? `Продолжить серию ${p.n}` : 'Смотреть'}</span></a>`; };
@@ -66,7 +66,7 @@ return { el, on: s0, title: 'Моё, ep1.mov', renew() { const g = going(), l = 
 $('[data-my]', el).innerHTML = `${g.length ? `<section class="sec"><h2>Продолжить</h2>${onGrid(g)}</section>` : ''}${l.length ? `<section class="sec"><h2>Сохранённые</h2>${grid(l, c)}</section>` : ''}${g.length || l.length ? '' : `<div class="none"><h2>Здесь пока пусто</h2><p>Тут появится то, что вы начали смотреть или сохранили плюсом</p><a class="cta" href="/">Выбрать сериал</a></div>`}`; stir(el); } };
 }
 const data = () => ({ on: S[0], title: 'О данных, ep1.mov', el: page('data', S[0], `${wide() ? logo : ''}<header class="head"><h1 tabindex="-1">О данных</h1></header><section class="sec text" style="margin-top:18px">
-<h2>Без входа</h2><p>Мы ничего о вас не собираем. Где вы остановились и что сохранили, помнит только ваш телефон или компьютер.</p>
+<h2>Без входа</h2><p>Мы не знаем, кто вы. Считаем только количество: сколько людей открыли сайт, включили и досмотрели серию, захотели продолжение и из какой соцсети пришли. Имени, номера и адреса в этом счёте нет.</p><p>Где вы остановились и что сохранили, помнит только ваш телефон или компьютер.</p>
 <h2>Если вы встали в список</h2><p>Из Telegram мы получаем имя, ник и номер аккаунта, из Google имя, почту и картинку. Ещё записываем, какого сериала вы ждёте, когда встали в список и с какого сайта пришли.</p>
 <h2>Зачем</h2><p>Чтобы написать вам, когда выйдет новая серия. Больше ни для чего. Никому не передаём и не продаём.</p>
 <h2>Как удалить</h2><p>${solo ? '' : 'Вошли на сайте, нажмите кнопку ниже. '}Встали в список через Telegram, отправьте нашему <a href="https://t.me/ep1mov_Bot" target="_blank" rel="noopener">боту</a> команду /stop. Удалим сразу, из резервных копий запись исчезнет за неделю.</p>${solo ? '' : '<button class="cta dark" data-forget>Удалить мои данные</button>'}
@@ -128,11 +128,13 @@ const copy = c => { const g = c.cloneNode(true); $$('img', c).forEach((x, i) => 
 const ghost = (c, a) => { const g = copy(c); g.style.cssText += `;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;visibility:visible`; root.append(g); return g; };
 const TABS = { '/': home, '/all': all, '/my': my, '/data': data };
 function parse(path) { try { path = decodeURIComponent(path); } catch { path = '/'; } const [a, b, c] = path.split('/').filter(Boolean), s = BY[b]; if (s && a === 's') return { key: `/s/${b}`, make: () => show(s) }; if (s && a === 'w') return { play: s, n: Math.min(Math.max(+c || 1, 1), s.eps.length), key: `/s/${b}`, make: () => show(s) }; const k = TABS['/' + (a || '')] && !(a === 'all' && few()) ? '/' + (a || '') : '/'; return { key: k, tab: true, make: TABS[k] }; }
+const flat = p => p.replace(/(.)\/+$/, '$1'), born = $('meta[name=robots]') && { at: flat(location.pathname), title: document.title };
+const tab = t => { document.title = born && flat(location.pathname) === born.at ? born.title : t; };
 function route(how = {}) {
 shut(); const r = parse(location.pathname);
-if (r.play) { if (!cur) turn(r, { still: true }); if (!player.on) player.open(r.play, r.n, { end: how.end, from: how.from, tap: !!how.from || player.used, move: (s, n) => { try { history.replaceState(history.state, '', `/w/${s.id}/${n}`); } catch {} document.title = `${s.title}, серия ${n}`; }, leave: () => seq ? history.back() : (history.replaceState({ k: 0 }, '', `/s/${player.on.id}`), route({ back: true })) }); return; }
+if (r.play) { if (!cur) turn(r, { still: true }); if (!player.on) player.open(r.play, r.n, { end: how.end, from: how.from, tap: !!how.from || player.used, move: (s, n) => { try { history.replaceState(history.state, '', `/w/${s.id}/${n}`); } catch {} tab(`${s.title}, серия ${n}`); }, leave: () => seq ? history.back() : (history.replaceState({ k: 0 }, '', `/s/${player.on.id}`), route({ back: true })) }); return; }
 if (player.on) { const gone = player.on; player.keep(); if (cur?.key !== r.key) turn(r, { still: true }); else cur.renew?.(); player.close({ still: how.still, to: $$(`[data-id="${gone.id}"] .pst`, cur.el).find(x => seen(x.getBoundingClientRect())) }); mark(); } else turn(r, how);
-document.title = cur.title;
+tab(cur.title);
 }
 const goTo = (url, how) => { history.replaceState({ k: seq }, ''); history.pushState({ k: ++seq }, '', url); route(how); };
 addEventListener('popstate', e => { const k = e.state?.k || 0, back = k <= seq; seq = k; route({ back, still: e.hasUAVisualTransition }); });
