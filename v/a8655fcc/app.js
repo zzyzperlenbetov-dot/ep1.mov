@@ -1,6 +1,7 @@
-import { $, $$, make, esc, prose, EASE, FILM, calm, wide, S, BY, load, reload, dayName, count, img, settle, ready, known, mem, save, place, going, kept, keep, fresh, ico, flip, letters, title, cover, rows, tiles, cells, say, share } from './core.js';
+import { $, $$, make, esc, prose, EASE, FILM, calm, wide, S, BY, load, reload, dayName, count, total, img, settle, ready, known, mem, save, place, going, kept, keep, fresh, ico, flip, letters, title, cover, rows, tiles, cells, say, share } from './core.js';
 import { seal } from './cipher.js';
 import { lens } from './lens.js';
+const plates = s => [img.hero(s, 1), ...(wide() ? [] : [img.soft(s), img.blur(s)])];
 import { player } from './player.js';
 import { spot, fill as doors, arrive, resume, shut, solo } from './door.js';
 const root = document.body, pages = new Map(); let cur = null, seq = history.state?.k || 0;
@@ -11,11 +12,11 @@ const name = (s, h = '') => `<div class="name"${h}>${letters(s)}</div>`;
 document.addEventListener('load', e => { const i = e.target; if (i.matches?.('.sharp')) setTimeout(() => i.parentNode?.querySelector('.mist')?.remove(), 700); }, true);
 const warm = new Set(), bring = u => { if (u && !warm.has(u)) { warm.add(u); ready(u); } }, heat = (s, hard) => [img.soft(s), img.blur(s), img.glyphs(s) || img.title(s), hard && img.hero(s, 1)].forEach(bring), soon = s => bring(img.first(s, place(s).n));
 const near = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); heat(BY[e.target.dataset.id]); } }), { rootMargin: '0px 0px 120px' }), stir = el => { settle(el); doors(el); seal(el); $$('[data-id]', el).forEach(x => near.observe(x)); };
-for (const k of ['pointerdown', 'pointerover']) root.addEventListener(k, e => { const a = e.target.closest?.('[data-id]'), w = e.target.closest?.('a[href^="/w/"]'); if (a) { heat(BY[a.dataset.id], true); if (wide() || a.dataset.pick) lens.warm(img.hero(BY[a.dataset.id], 1)); } if (w) { const [, , id, n] = w.pathname.split('/'); bring(img.first(BY[id], n)); } });
+for (const k of ['pointerdown', 'pointerover']) root.addEventListener(k, e => { const a = e.target.closest?.('[data-id]'), w = e.target.closest?.('a[href^="/w/"]'); if (a) { heat(BY[a.dataset.id], true); if (wide() || a.dataset.pick) lens.warm(...plates(BY[a.dataset.id])); } if (w) { const [, , id, n] = w.pathname.split('/'); bring(img.first(BY[id], n)); } });
 const card = (s, n = 1, big) => `<a class="p${n > 1 ? ' w' : ''}" data-id="${s.id}" href="/s/${s.id}"${n > 1 ? ` style="--n:${n}"` : ''}>${n > 1 ? `${shot(s, 1, false)}<div class="in">${name(s)}</div>` : cover(s, big)}${fresh(s) ? '<span class="tag glass">Новая<i> серия</i></span>' : ''}</a>`;
 const spans = (n, c, lead) => { const out = Array(n - n % c).fill(1), r = n % c; if (r) { const last = Array(r).fill(1); if (lead && r > 2) last[0] += c - r; else for (let i = 0; i < c - r; i++) last[i % r]++; out.push(...last); } return out; };
 const grid = (list, c, form = '') => { const by = form === 'big' || form === 'gib' ? list.map(() => 1) : form === 'band' ? spans(list.length, c, 1) : spans(list.length, c); return `<div class="wall"><div class="grid ${form}" style="--c:${c}">${list.map((s, i) => card(s, by[i], wide() || c < 3 || (form && !i))).join('')}</div></div>`; };
-const goOn = (s, n) => { const p = place(s), v = Math.round((p.k || 0) * 100); return `<a class="p w" data-id="${s.id}" style="--n:${n}" href="/w/${s.id}/${p.n}">${shot(s, 1, false)}<div class="in">${name(s)}<p>Серия ${p.n} из ${s.eps.length}</p>${v ? `<div class="left"><span class="bar" style="--v:${v}%"></span>${v}%</div>` : ''}</div></a>`; };
+const goOn = (s, n) => { const p = place(s), v = Math.round((p.k || 0) * 100); return `<a class="p w" data-id="${s.id}" style="--n:${n}" href="/w/${s.id}/${p.n}">${shot(s, 1, false)}<div class="in">${name(s)}<p>Серия ${p.n} из ${total(s)}</p>${v ? `<div class="left"><span class="bar" style="--v:${v}%"></span>${v}%</div>` : ''}</div></a>`; };
 const onGrid = list => { const c = wide() ? 6 : 3, by = wide() ? list.length === 1 ? [6] : spans(Math.min(list.length, 3), 6) : list.map(() => 3); return `<div class="wall"><div class="grid" style="--c:${c}">${list.slice(0, wide() ? 3 : 4).map((s, i) => goOn(s, by[i])).join('')}</div></div>`; };
 const keepBtn = s => `<button class="round glass" data-keep="${s.id}" aria-pressed="${kept(s)}" aria-label="Сохранить в «Моё»">${flip('plus', 'check', kept(s))}</button>`;
 const go4 = s => { const p = place(s); return `<a class="cta" href="/w/${s.id}/${p.n}">${ico('play', 19)}<span>${p.on ? `Продолжить серию ${p.n}` : 'Смотреть'}</span></a>`; };
@@ -37,14 +38,14 @@ else body = list.map(([d, l], i) => sec([d, l], l.length === 3 && FORM[i % 7] ==
 const s = top[0], el = page('home', s, `<section class="hero"><div class="shots">${shot(s, wide())}</div>${logo}<div class="card"><div class="words">${words(s)}</div><div class="act">${go4(s)}${keepBtn(s)}</div>
 ${top.length > 1 ? `<div class="now"><h2>${top.every(x => dayName(x.day) === 'Сегодня') ? 'Сегодня' : 'Новое'}</h2><div class="trio" style="--n:${top.length};--i:0">${top.map(x => `<a href="/s/${x.id}" data-pick="${x.id}" data-id="${x.id}"${x === s ? ' class="on"' : ''}>${cover(x, wide())}</a>`).join('')}<i class="ring"></i></div></div>` : ''}</div></section><div data-on></div>${body}${foot}`);
 const v = { el, on: s, title: 'ep1.mov: короткие сериалы', renew() { const g = going(); $('[data-on]', el).innerHTML = g.length ? `<section class="sec"><h2>Продолжить</h2>${onGrid(g)}</section>` : ''; $('.act', el).innerHTML = go4(v.on) + keepBtn(v.on); stir(el); soon(v.on); } };
-setTimeout(async () => { for (const x of top) { heat(x, true); soon(x); await lens.warm(img.hero(x, 1)); } }, 900); return v;
+setTimeout(async () => { for (const x of top) { heat(x, true); soon(x); await lens.warm(...plates(x)); } }, 900); return v;
 }
 function show(s) {
 const some = wide() && cells(s) > 6, eps = () => { const n = cells(s), k = Math.ceil(n / 8); return tiles(s, !wide() ? rows(n) : some ? Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k)) : [n]); };
 const like = [...S.filter(x => x !== s && x.genre === s.genre), ...S.filter(x => x.genre !== s.genre)].slice(0, 6);
 const el = page('show', s, `<section class="hero"><div class="shots">${shot(s, wide())}</div>${wide() ? logo : ''}<div class="top"><button class="round glass" data-back aria-label="Назад">${ico('back')}</button><button class="round glass" data-share="${s.id}" aria-label="Поделиться">${ico('share', 23)}</button></div>
 <div class="card"><div class="words">${words(s)}</div><div class="act"></div>${some ? '' : '<div data-eps></div>'}</div></section>${some ? '<section class="sec"><h2>Серии</h2><div data-eps></div></section>' : ''}${like.length ? `<section class="sec"><h2>${like.some(x => x.genre === s.genre) ? 'Похожие' : 'Ещё'}</h2>${grid(like, wide() ? 6 : 3)}</section>` : ''}${foot}`);
-$('.meta', el).textContent += `, ${s.age}`; if (wide()) setTimeout(() => lens.warm(img.hero(s, 1)), 900);
+$('.meta', el).textContent += `, ${s.age}`; if (wide()) setTimeout(() => lens.warm(...plates(s)), 900);
 return { el, on: s, title: `${s.title}, смотреть на ep1.mov`, renew() { $('.act', el).innerHTML = go4(s) + keepBtn(s); $('[data-eps]', el).innerHTML = eps(); stir(el); soon(s); } };
 }
 const plain = t => t.toLowerCase().replaceAll('ё', 'е');
@@ -65,7 +66,7 @@ return { el, on: s0, title: 'Моё, ep1.mov', renew() { const g = going(), l = 
 $('[data-my]', el).innerHTML = `${g.length ? `<section class="sec"><h2>Продолжить</h2>${onGrid(g)}</section>` : ''}${l.length ? `<section class="sec"><h2>Сохранённые</h2>${grid(l, c)}</section>` : ''}${g.length || l.length ? '' : `<div class="none"><h2>Здесь пока пусто</h2><p>Тут появится то, что вы начали смотреть или сохранили плюсом</p><a class="cta" href="/">Выбрать сериал</a></div>`}`; stir(el); } };
 }
 const data = () => ({ on: S[0], title: 'О данных, ep1.mov', el: page('data', S[0], `${wide() ? logo : ''}<header class="head"><h1 tabindex="-1">О данных</h1></header><section class="sec text" style="margin-top:18px">
-<h2>Без входа</h2><p>Мы ничего о вас не собираем. Где вы остановились и что сохранили, помнит только ваш телефон или компьютер.</p>
+<h2>Без входа</h2><p>Мы не знаем, кто вы. Считаем только количество: сколько людей открыли сайт, включили и досмотрели серию, захотели продолжение и из какой соцсети пришли. Имени, номера и адреса в этом счёте нет.</p><p>Где вы остановились и что сохранили, помнит только ваш телефон или компьютер.</p>
 <h2>Если вы встали в список</h2><p>Из Telegram мы получаем имя, ник и номер аккаунта, из Google имя, почту и картинку. Ещё записываем, какого сериала вы ждёте, когда встали в список и с какого сайта пришли.</p>
 <h2>Зачем</h2><p>Чтобы написать вам, когда выйдет новая серия. Больше ни для чего. Никому не передаём и не продаём.</p>
 <h2>Как удалить</h2><p>${solo ? '' : 'Вошли на сайте, нажмите кнопку ниже. '}Встали в список через Telegram, отправьте нашему <a href="https://t.me/ep1mov_Bot" target="_blank" rel="noopener">боту</a> команду /stop. Удалим сразу, из резервных копий запись исчезнет за неделю.</p>${solo ? '' : '<button class="cta dark" data-forget>Удалить мои данные</button>'}
@@ -82,17 +83,17 @@ const greet = async (el, delay) => { const w = $('.hero .words', el), s = cur?.o
 const press = (act, s) => { const a = $('.cta', act), t = make(`<div>${go4(s)}${keepBtn(s)}</div>`), n = $('.cta', t), k = $('[data-keep]', act), q = $('[data-keep]', t), w0 = a.offsetWidth, l = $('span', a); a.href = n.getAttribute('href'); k.replaceWith(q); if (l.textContent === n.textContent) return; l.textContent = n.textContent; if (calm.matches) return; const w1 = a.offsetWidth;
 if (w0 !== w1) a.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 420, easing: FILM }); l.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 360 }); };
 const aim = (shot, s) => { const pic = $('.pic', shot), im = $('.sharp', pic), cut = parseFloat(shot.style.getPropertyValue('--cut')) || 367; return { url: img.hero(s, 1), at: H => { const box = pic.getBoundingClientRect(), L = box.left - H.left, T = box.top - H.top, zoom = new DOMMatrixReadOnly(getComputedStyle(im).transform).a || 1;
-if (shot.classList.contains('side')) { const w = box.width * (s.m || 50) / 100; return { box, zoom, f: s.y ?? .3, k: [1 / w, 0, -L / w], low: [1e6, 1e6 + 1, 1e6 + 2] }; }
-const a = T + Math.min(cut - T + 30, box.height - 150), b = T + Math.min(cut - T + 210, box.height); return { box, zoom, f: .5, k: [0, -1 / (b - a), b / (b - a)], low: [cut - 80, cut + 6, cut + 80] }; } }; };
+if (shot.classList.contains('side')) { const w = box.width * (s.m || 50) / 100; return { box, zoom, f: s.y ?? .3, k: [1 / w, 0, -L / w], low: [1e6, 1e6 + 1, 1e6, 1e6 + 1] }; }
+const a = T + Math.min(cut - T + 30, box.height - 150), b = T + Math.min(cut - T + 210, box.height); return { box, zoom, f: .5, k: [0, -1 / (b - a), b / (b - a)], low: [cut - 80, cut + 6, cut - 20, cut + 80] }; } }; };
 const swap = (fresh, to, old, from, dir, place = old) => new Promise(end => {
-const pic = $('.pic', fresh), was = $('.pic', old); if (calm.matches || !was || !lens.has(img.hero(to, 1)) || !lens.has(img.hero(from, 1))) return fresh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }).finished.then(end, end);
+const pic = $('.pic', fresh), was = $('.pic', old); if (calm.matches || !was || !lens.has(...plates(to)) || !lens.has(...plates(from))) return fresh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }).finished.then(end, end);
 $$('img', pic).forEach(i => { i.decoding = 'async'; }); fresh.style.background = 'none'; pic.style.visibility = was.style.visibility = 'hidden'; old.classList.add('bare'); $('.bg', fresh)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 120, easing: 'ease-in-out', fill: 'backwards' });
 lens.run({ host: fresh, a: aim(place, from), b: aim(fresh, to), dir, show(n) { pic.style.visibility = ''; pic.style.opacity = n > 1 ? '' : .01; }, end(cut) { if (!cut) { fresh.style.background = pic.style.visibility = pic.style.opacity = was.style.visibility = ''; old.classList.remove('bare'); } end(); } });
 });
 async function pick(v, s, a) {
 const job = v.job = {}, all = $$('.trio a', v.el), was = all.findIndex(x => x.classList.contains('on')), now = all.indexOf(a), from = v.on; v.on = s; all.forEach(x => x.classList.toggle('on', x === a)); a.parentNode.style.setProperty('--i', now); soon(s);
 const w = $('.words', v.el), out = leave(v), t0 = performance.now(), box = $('.shots', v.el), side = wide(), fresh = make(shot(s, side)); if (!side) fresh.style.setProperty('--cut', cutFor(v, s) + 'px');
-await Promise.race([Promise.all([lens.warm(img.hero(s, 1)), lens.warm(img.hero(from, 1)), ...[img.soft(s), img.blur(s), img.glyphs(s) || img.title(s), img.hero(s, 1)].map(ready)]), nap(160)]); if (v.job !== job) return;
+await Promise.race([Promise.all([lens.warm(...plates(s)), lens.warm(...plates(from)), ...[img.soft(s), img.blur(s), img.glyphs(s) || img.title(s), img.hero(s, 1)].map(ready)]), nap(160)]); if (v.job !== job) return;
 const old = box.lastElementChild; box.append(settle(fresh)); swap(fresh, s, old, from, now < was ? -1 : 1).then(() => { if (box.lastElementChild === fresh) [...box.children].forEach(x => x === fresh || x.remove()); });
 await Promise.all([out.finished.catch(() => {}), nap(Math.max(0, 250 - performance.now() + t0))]); if (v.job !== job) return; w.innerHTML = words(s); fit(v.el); settle(w); out.cancel(); if (calm.matches) w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); else enter(w); press($('.act', v.el), s);
 }
